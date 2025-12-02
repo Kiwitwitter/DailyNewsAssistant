@@ -1,0 +1,85 @@
+# Daily News Assistant - Feed Configuration
+# 定义新闻源和抓取规则
+
+system:
+  # Cron expression is configured via environment variable SCHEDULER_CRON
+  # Format: "minute hour day month day_of_week"
+  # Examples:
+  #   "0 8 * * *"     - Every day at 8:00 AM
+  #   "0 8,20 * * *"  - Twice daily at 8:00 AM and 8:00 PM
+  #   "*/30 * * * *"  - Every 30 minutes
+  #   "0 9 * * 1-5"   - Weekdays at 9:00 AM
+  #   "0 */4 * * *"   - Every 4 hours
+  deduplication_threshold: 0.8  # 相似度阈值
+  max_news_age_hours: 24  # 新闻最大时效(小时)
+
+# 黑名单配置
+blacklist:
+  providers:
+    - "PRNewswire"
+    - "Business Wire"
+    - "GlobeNewswire"
+    - "PR Newswire"
+  keywords:
+    - "Best Deals"
+    - "Sponsored"
+    - "Advertisement"
+    - "Discount"
+    - "Coupon"
+    - "Sale Alert"
+
+# 新闻源定义
+feeds:
+  - id: "tech_ai"
+    title: "AI & Tech"
+    description: "AI, LLM, and core technology news"
+    bing_query: "LLM OR 'AI Agent' OR 'GPT' OR 'Claude' OR 'Gemini' OR 'machine learning'"
+    market: "en-US"
+    freshness: "Day"
+    count: 30
+    priority: "high"
+
+  - id: "tech_dev"
+    title: "Developer News"
+    description: "Software development and engineering"
+    bing_query: "'software engineering' OR 'programming' OR 'developer tools' OR 'open source'"
+    market: "en-US"
+    freshness: "Day"
+    count: 20
+    priority: "medium"
+
+  - id: "finance_macro"
+    title: "Market & Macro"
+    description: "Financial markets and macroeconomic news"
+    bing_query: "'Fed Rate' OR 'interest rate' OR 'inflation' OR 'stock market' OR 'S&P 500'"
+    market: "en-US"
+    freshness: "Day"
+    count: 25
+    priority: "high"
+
+  - id: "finance_tech_stocks"
+    title: "Tech Stocks"
+    description: "Major tech company stock movements"
+    bing_query: "'NVDA' OR 'Nvidia stock' OR 'TSLA' OR 'AAPL' OR 'MSFT' OR 'GOOGL'"
+    market: "en-US"
+    freshness: "Day"
+    count: 20
+    priority: "medium"
+
+  - id: "crypto"
+    title: "Crypto"
+    description: "Cryptocurrency and blockchain news"
+    bing_query: "'Bitcoin' OR 'Ethereum' OR 'crypto' OR 'blockchain'"
+    market: "en-US"
+    freshness: "Day"
+    count: 15
+    priority: "low"
+
+  - id: "global_cn"
+    title: "Global Headlines (CN)"
+    description: "Chinese language global news"
+    bing_query: "国际新闻 OR 全球要闻"
+    market: "zh-CN"
+    freshness: "Day"
+    count: 20
+    priority: "medium"

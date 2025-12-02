@@ -1,0 +1,53 @@
+version: "3.8"
+
+services:
+  daily-news-assistant:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: daily-news-assistant
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8000}:8000"
+    environment:
+      # Bing API
+      - BING_API_KEY=${BING_API_KEY}
+      - BING_API_ENDPOINT=${BING_API_ENDPOINT:-https://api.bing.microsoft.com/v7.0/news/search}
+      # Gemini API
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-1.5-flash}
+      # Firebase (optional)
+      - FIREBASE_CREDENTIALS_PATH=${FIREBASE_CREDENTIALS_PATH:-}
+      # Database
+      - DATABASE_URL=sqlite+aiosqlite:///./data/news.db
+      # Server
+      - HOST=0.0.0.0
+      - PORT=8000
+      - DEBUG=${DEBUG:-false}
+      # Scheduler - Unix cron format: "minute hour day month day_of_week"
+      - SCHEDULER_CRON=${SCHEDULER_CRON:-0 8 * * *}
+      - SCHEDULER_TIMEZONE=${SCHEDULER_TIMEZONE:-Asia/Shanghai}
+      # Feeds config
+      - FEEDS_CONFIG_PATH=/app/config/feeds.yaml
+    volumes:
+      # Persist database
+      - news_data:/app/data
+      # Mount custom feeds config (optional)
+      - ./config/feeds.yaml:/app/config/feeds.yaml:ro
+      # Mount Firebase credentials (optional)
+      - ${FIREBASE_CREDENTIALS_FILE:-/dev/null}:/app/config/firebase-credentials.json:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  news_data:
+    driver: local
